@@ -1,0 +1,1729 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MediQueue Pro - Smart Hospital Management System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+        
+        * {
+            font-family: 'Inter', sans-serif;
+        }
+        
+        /* Custom Animations */
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+        
+        @keyframes pulse-glow {
+            0%, 100% { box-shadow: 0 0 20px rgba(99, 102, 241, 0.5); }
+            50% { box-shadow: 0 0 40px rgba(99, 102, 241, 0.8); }
+        }
+        
+        @keyframes gradient-shift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        
+        .gradient-animated {
+            background: linear-gradient(-45deg, #667eea, #764ba2, #f093fb, #f5576c);
+            background-size: 400% 400%;
+            animation: gradient-shift 15s ease infinite;
+        }
+        
+        .float-animation {
+            animation: float 6s ease-in-out infinite;
+        }
+        
+        .glass-morphism {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .dark .glass-morphism {
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .card-hover {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .card-hover:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+        }
+        
+        .shimmer {
+            background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+            background-size: 200% 100%;
+            animation: shimmer 1.5s infinite;
+        }
+        
+        @keyframes shimmer {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+        
+        .typing-indicator span {
+            animation: typing 1.4s infinite;
+        }
+        
+        .typing-indicator span:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+        
+        .typing-indicator span:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+        
+        @keyframes typing {
+            0%, 60%, 100% { transform: translateY(0); }
+            30% { transform: translateY(-10px); }
+        }
+        
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: #888;
+            border-radius: 4px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: #555;
+        }
+        
+        .dark ::-webkit-scrollbar-track {
+            background: #1f2937;
+        }
+        
+        .dark ::-webkit-scrollbar-thumb {
+            background: #4b5563;
+        }
+        
+        /* Notification Animation */
+        .notification-slide {
+            animation: slideInRight 0.3s ease-out;
+        }
+        
+        @keyframes slideInRight {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+        
+        /* Emergency Pulse */
+        .emergency-pulse {
+            animation: pulse-glow 2s infinite;
+        }
+        
+        /* Loading States */
+        .skeleton {
+            background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+            background-size: 200% 100%;
+            animation: loading 1.5s infinite;
+        }
+        
+        @keyframes loading {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+        
+        /* Voice Wave Animation */
+        .voice-wave {
+            display: flex;
+            align-items: center;
+            gap: 3px;
+        }
+        
+        .voice-wave span {
+            width: 3px;
+            height: 20px;
+            background: #3b82f6;
+            border-radius: 3px;
+            animation: wave 1s ease-in-out infinite;
+        }
+        
+        .voice-wave span:nth-child(2) { animation-delay: 0.1s; }
+        .voice-wave span:nth-child(3) { animation-delay: 0.2s; }
+        .voice-wave span:nth-child(4) { animation-delay: 0.3s; }
+        .voice-wave span:nth-child(5) { animation-delay: 0.4s; }
+        
+        @keyframes wave {
+            0%, 100% { height: 20px; }
+            50% { height: 40px; }
+        }
+        
+        /* Module Transitions */
+        .module-transition {
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .module-enter {
+            opacity: 0;
+            transform: translateX(30px);
+        }
+        
+        .module-leave {
+            opacity: 0;
+            transform: translateX(-30px);
+        }
+    </style>
+</head>
+<body>
+    <div id="app" :class="darkMode ? 'dark' : ''">
+        <!-- Landing Page Module -->
+        <div v-if="currentModule === 'LandingPage'" class="min-h-screen gradient-animated">
+            <!-- Navigation -->
+            <nav class="glass-morphism fixed w-full z-50 px-6 py-4">
+                <div class="container mx-auto flex justify-between items-center">
+                    <div class="flex items-center space-x-3">
+                        <div class="bg-white rounded-full p-2 shadow-lg">
+                            <i class="fas fa-hospital text-2xl text-indigo-600"></i>
+                        </div>
+                        <span class="text-white text-2xl font-bold">MediQueue Pro</span>
+                    </div>
+                    <div class="hidden md:flex items-center space-x-8">
+                        <a href="#" class="text-white hover:text-gray-200 transition">Features</a>
+                        <a href="#" class="text-white hover:text-gray-200 transition">Services</a>
+                        <a href="#" class="text-white hover:text-gray-200 transition">About</a>
+                        <a href="#" class="text-white hover:text-gray-200 transition">Contact</a>
+                    </div>
+                    <div class="flex items-center space-x-4">
+                        <button @click="toggleDarkMode" class="text-white hover:text-gray-200">
+                            <i :class="darkMode ? 'fas fa-sun' : 'fas fa-moon'"></i>
+                        </button>
+                        <button @click="currentModule = 'Auth'" class="bg-white text-indigo-600 px-6 py-2 rounded-full font-semibold hover:bg-gray-100 transition">
+                            Get Started
+                        </button>
+                    </div>
+                </div>
+            </nav>
+
+            <!-- Hero Section -->
+            <div class="container mx-auto px-6 pt-32 pb-20">
+                <div class="grid md:grid-cols-2 gap-12 items-center">
+                    <div class="text-white">
+                        <h1 class="text-5xl md:text-6xl font-bold mb-6 leading-tight">
+                            Revolutionizing Healthcare Management
+                        </h1>
+                        <p class="text-xl mb-8 opacity-90">
+                            Experience seamless hospital visits with smart queue management, AI-powered appointments, and real-time tracking.
+                        </p>
+                        <div class="flex flex-wrap gap-4">
+                            <button @click="currentModule = 'Auth'" class="bg-white text-indigo-600 px-8 py-4 rounded-full font-semibold text-lg hover:bg-gray-100 transition transform hover:scale-105">
+                                Start Your Journey
+                            </button>
+                            <button class="border-2 border-white text-white px-8 py-4 rounded-full font-semibold text-lg hover:bg-white hover:text-indigo-600 transition">
+                                Watch Demo
+                            </button>
+                        </div>
+                        <div class="mt-12 flex items-center space-x-8">
+                            <div>
+                                <p class="text-3xl font-bold">500K+</p>
+                                <p class="text-sm opacity-75">Happy Patients</p>
+                            </div>
+                            <div>
+                                <p class="text-3xl font-bold">98%</p>
+                                <p class="text-sm opacity-75">Satisfaction Rate</p>
+                            </div>
+                            <div>
+                                <p class="text-3xl font-bold">24/7</p>
+                                <p class="text-sm opacity-75">Support Available</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="relative">
+                        <div class="float-animation">
+                            <img src="https://picsum.photos/seed/medical/600/400" alt="Medical" class="rounded-2xl shadow-2xl">
+                        </div>
+                        <div class="absolute -bottom-6 -left-6 bg-white rounded-xl p-4 shadow-xl">
+                            <div class="flex items-center space-x-3">
+                                <div class="bg-green-100 rounded-full p-2">
+                                    <i class="fas fa-check text-green-600"></i>
+                                </div>
+                                <div>
+                                    <p class="font-semibold">Real-time Updates</p>
+                                    <p class="text-sm text-gray-500">Track your queue instantly</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Features Section -->
+            <div class="bg-white dark:bg-gray-900 py-20">
+                <div class="container mx-auto px-6">
+                    <h2 class="text-4xl font-bold text-center mb-4 text-gray-800 dark:text-white">Powerful Features</h2>
+                    <p class="text-center text-gray-600 dark:text-gray-300 mb-12 max-w-2xl mx-auto">
+                        Everything you need for a modern healthcare experience
+                    </p>
+                    <div class="grid md:grid-cols-3 gap-8">
+                        <div class="card-hover bg-gray-50 dark:bg-gray-800 rounded-xl p-6">
+                            <div class="bg-indigo-100 dark:bg-indigo-900 rounded-full w-16 h-16 flex items-center justify-center mb-4">
+                                <i class="fas fa-clock text-2xl text-indigo-600 dark:text-indigo-300"></i>
+                            </div>
+                            <h3 class="text-xl font-bold mb-2 text-gray-800 dark:text-white">Smart Queue Management</h3>
+                            <p class="text-gray-600 dark:text-gray-300">Real-time tracking with AI-powered wait time predictions</p>
+                        </div>
+                        <div class="card-hover bg-gray-50 dark:bg-gray-800 rounded-xl p-6">
+                            <div class="bg-green-100 dark:bg-green-900 rounded-full w-16 h-16 flex items-center justify-center mb-4">
+                                <i class="fas fa-calendar-check text-2xl text-green-600 dark:text-green-300"></i>
+                            </div>
+                            <h3 class="text-xl font-bold mb-2 text-gray-800 dark:text-white">Intelligent Scheduling</h3>
+                            <p class="text-gray-600 dark:text-gray-300">AI-assisted appointment booking with symptom analysis</p>
+                        </div>
+                        <div class="card-hover bg-gray-50 dark:bg-gray-800 rounded-xl p-6">
+                            <div class="bg-purple-100 dark:bg-purple-900 rounded-full w-16 h-16 flex items-center justify-center mb-4">
+                                <i class="fas fa-robot text-2xl text-purple-600 dark:text-purple-300"></i>
+                            </div>
+                            <h3 class="text-xl font-bold mb-2 text-gray-800 dark:text-white">AI Health Assistant</h3>
+                            <p class="text-gray-600 dark:text-gray-300">24/7 chatbot support with voice commands</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Authentication Module -->
+        <div v-if="currentModule === 'Auth'" class="min-h-screen bg-gray-50 dark:bg-gray-900 flex items-center justify-center px-4">
+            <div class="max-w-md w-full">
+                <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-xl p-8">
+                    <div class="text-center mb-8">
+                        <div class="bg-indigo-100 dark:bg-indigo-900 rounded-full w-20 h-20 flex items-center justify-center mx-auto mb-4">
+                            <i class="fas fa-hospital text-3xl text-indigo-600 dark:text-indigo-300"></i>
+                        </div>
+                        <h2 class="text-3xl font-bold text-gray-800 dark:text-white">Welcome Back</h2>
+                        <p class="text-gray-600 dark:text-gray-300 mt-2">Sign in to your account</p>
+                    </div>
+
+                    <!-- Role Selection -->
+                    <div class="mb-6">
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Select Role</label>
+                        <div class="grid grid-cols-2 gap-3">
+                            <button v-for="role in authRoles" :key="role.id"
+                                    @click="selectedRole = role.id"
+                                    :class="['p-3 rounded-lg border-2 transition', selectedRole === role.id ? 'border-indigo-500 bg-indigo-50 dark:bg-indigo-900' : 'border-gray-200 dark:border-gray-600']">
+                                <i :class="role.icon" class="text-xl mb-1"></i>
+                                <p class="text-sm font-medium">{{ role.name }}</p>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Login Form -->
+                    <form @submit.prevent="handleLogin" class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Email</label>
+                            <div class="relative">
+                                <input type="email" v-model="loginForm.email" required
+                                       class="w-full px-4 py-3 pl-10 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-indigo-500 dark:bg-gray-700 dark:text-white">
+                                <i class="fas fa-envelope absolute left-3 top-3.5 text-gray-400"></i>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Password</label>
+                            <div class="relative">
+                                <input :type="showPassword ? 'text' : 'password'" v-model="loginForm.password" required
+                                       class="w-full px-4 py-3 pl-10 pr-10 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-indigo-500 dark:bg-gray-700 dark:text-white">
+                                <i class="fas fa-lock absolute left-3 top-3.5 text-gray-400"></i>
+                                <button type="button" @click="showPassword = !showPassword" class="absolute right-3 top-3.5 text-gray-400">
+                                    <i :class="showPassword ? 'fas fa-eye-slash' : 'fas fa-eye'"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <label class="flex items-center">
+                                <input type="checkbox" class="rounded text-indigo-600">
+                                <span class="ml-2 text-sm text-gray-600 dark:text-gray-300">Remember me</span>
+                            </label>
+                            <a href="#" class="text-sm text-indigo-600 hover:text-indigo-500">Forgot password?</a>
+                        </div>
+                        <button type="submit" class="w-full bg-indigo-600 text-white py-3 rounded-lg font-semibold hover:bg-indigo-700 transition">
+                            Sign In
+                        </button>
+                    </form>
+
+                    <div class="mt-6 text-center">
+                        <p class="text-gray-600 dark:text-gray-300">Don't have an account? 
+                            <a href="#" class="text-indigo-600 hover:text-indigo-500 font-semibold">Sign up</a>
+                        </p>
+                    </div>
+
+                    <!-- Emergency Access -->
+                    <div class="mt-6 p-4 bg-red-50 dark:bg-red-900 rounded-lg">
+                        <p class="text-sm text-red-800 dark:text-red-200 font-semibold mb-2">
+                            <i class="fas fa-exclamation-triangle mr-2"></i>Emergency Access
+                        </p>
+                        <p class="text-xs text-red-600 dark:text-red-300">Skip queue with OTP verification for critical situations</p>
+                        <button @click="currentModule = 'Emergency'" class="mt-2 text-xs text-red-600 dark:text-red-300 font-semibold hover:underline">
+                            Use Emergency Access →
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Patient Dashboard Module -->
+        <div v-if="currentModule === 'PatientDashboard'" class="min-h-screen bg-gray-50 dark:bg-gray-900">
+            <!-- Header -->
+            <header class="bg-white dark:bg-gray-800 shadow-sm sticky top-0 z-40">
+                <div class="container mx-auto px-4 py-4">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center space-x-4">
+                            <button @click="toggleSidebar" class="text-gray-600 dark:text-gray-300 hover:text-gray-800 dark:hover:text-white">
+                                <i class="fas fa-bars text-xl"></i>
+                            </button>
+                            <div class="flex items-center space-x-3">
+                                <div class="bg-indigo-100 dark:bg-indigo-900 rounded-full p-2">
+                                    <i class="fas fa-hospital text-indigo-600 dark:text-indigo-300"></i>
+                                </div>
+                                <h1 class="text-xl font-bold text-gray-800 dark:text-white">Patient Dashboard</h1>
+                            </div>
+                        </div>
+                        <div class="flex items-center space-x-4">
+                            <button @click="toggleDarkMode" class="text-gray-600 dark:text-gray-300 hover:text-gray-800 dark:hover:text-white">
+                                <i :class="darkMode ? 'fas fa-sun' : 'fas fa-moon'"></i>
+                            </button>
+                            <div class="relative">
+                                <button @click="showNotifications = !showNotifications" class="text-gray-600 dark:text-gray-300 hover:text-gray-800 dark:hover:text-white">
+                                    <i class="fas fa-bell text-xl"></i>
+                                    <span v-if="unreadCount > 0" class="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">
+                                        {{ unreadCount }}
+                                    </span>
+                                </button>
+                            </div>
+                            <div class="flex items-center space-x-2">
+                                <img src="https://picsum.photos/seed/patient/40/40" alt="Patient" class="w-10 h-10 rounded-full">
+                                <div>
+                                    <p class="text-sm font-semibold text-gray-800 dark:text-white">John Doe</p>
+                                    <p class="text-xs text-gray-500 dark:text-gray-400">Patient ID: PT2024001</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <div class="flex">
+                <!-- Sidebar -->
+                <aside :class="['bg-white dark:bg-gray-800 h-screen sticky top-16 transition-all duration-300', sidebarOpen ? 'w-64' : 'w-0 overflow-hidden']">
+                    <nav class="p-4 space-y-2">
+                        <a v-for="item in patientSidebarItems" :key="item.id" href="#" 
+                           @click="currentModule = item.module"
+                           :class="['flex items-center space-x-3 px-4 py-3 rounded-lg transition', currentModule === item.module ? 'bg-indigo-100 dark:bg-indigo-900 text-indigo-600 dark:text-indigo-300' : 'text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700']">
+                            <i :class="item.icon"></i>
+                            <span>{{ item.name }}</span>
+                        </a>
+                    </nav>
+                </aside>
+
+                <!-- Main Content -->
+                <main class="flex-1 p-6">
+                    <!-- Welcome Section -->
+                    <div class="mb-8">
+                        <h2 class="text-3xl font-bold text-gray-800 dark:text-white mb-2">Welcome back, John!</h2>
+                        <p class="text-gray-600 dark:text-gray-300">Here's your health overview for today</p>
+                    </div>
+
+                    <!-- Quick Stats -->
+                    <div class="grid md:grid-cols-4 gap-6 mb-8">
+                        <div class="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-sm card-hover">
+                            <div class="flex items-center justify-between mb-4">
+                                <div class="bg-blue-100 dark:bg-blue-900 rounded-full p-3">
+                                    <i class="fas fa-calendar-check text-blue-600 dark:text-blue-300"></i>
+                                </div>
+                                <span class="text-sm text-green-600 dark:text-green-400 font-semibold">+12%</span>
+                            </div>
+                            <p class="text-2xl font-bold text-gray-800 dark:text-white">3</p>
+                            <p class="text-sm text-gray-600 dark:text-gray-300">Upcoming Appointments</p>
+                        </div>
+                        <div class="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-sm card-hover">
+                            <div class="flex items-center justify-between mb-4">
+                                <div class="bg-green-100 dark:bg-green-900 rounded-full p-3">
+                                    <i class="fas fa-pills text-green-600 dark:text-green-300"></i>
+                                </div>
+                                <span class="text-sm text-gray-600 dark:text-gray-400">Active</span>
+                            </div>
+                            <p class="text-2xl font-bold text-gray-800 dark:text-white">5</p>
+                            <p class="text-sm text-gray-600 dark:text-gray-300">Current Medications</p>
+                        </div>
+                        <div class="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-sm card-hover">
+                            <div class="flex items-center justify-between mb-4">
+                                <div class="bg-purple-100 dark:bg-purple-900 rounded-full p-3">
+                                    <i class="fas fa-file-medical text-purple-600 dark:text-purple-300"></i>
+                                </div>
+                                <span class="text-sm text-gray-600 dark:text-gray-400">Updated</span>
+                            </div>
+                            <p class="text-2xl font-bold text-gray-800 dark:text-white">12</p>
+                            <p class="text-sm text-gray-600 dark:text-gray-300">Medical Records</p>
+                        </div>
+                        <div class="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-sm card-hover">
+                            <div class="flex items-center justify-between mb-4">
+                                <div class="bg-orange-100 dark:bg-orange-900 rounded-full p-3">
+                                    <i class="fas fa-heartbeat text-orange-600 dark:text-orange-300"></i>
+                                </div>
+                                <span class="text-sm text-green-600 dark:text-green-400 font-semibold">Normal</span>
+                            </div>
+                            <p class="text-2xl font-bold text-gray-800 dark:text-white">72</p>
+                            <p class="text-sm text-gray-600 dark:text-gray-300">Last Heart Rate</p>
+                        </div>
+                    </div>
+
+                    <!-- Queue Status & Appointments -->
+                    <div class="grid lg:grid-cols-2 gap-6 mb-8">
+                        <!-- Real-time Queue Status -->
+                        <div class="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-sm">
+                            <div class="flex items-center justify-between mb-4">
+                                <h3 class="text-xl font-bold text-gray-800 dark:text-white">Queue Status</h3>
+                                <span class="bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-200 text-xs font-semibold px-2.5 py-0.5 rounded-full pulse-animation">
+                                    LIVE
+                                </span>
+                            </div>
+                            <div class="space-y-3">
+                                <div class="flex items-center justify-between p-4 bg-blue-50 dark:bg-blue-900 rounded-lg">
+                                    <div class="flex items-center space-x-3">
+                                        <div class="text-2xl font-bold text-blue-600 dark:text-blue-300">#A12</div>
+                                        <div>
+                                            <p class="font-semibold text-gray-800 dark:text-white">Your Token</p>
+                                            <p class="text-sm text-gray-600 dark:text-gray-300">General Medicine</p>
+                                        </div>
+                                    </div>
+                                    <div class="text-right">
+                                        <p class="text-sm text-gray-600 dark:text-gray-300">Est. Wait</p>
+                                        <p class="text-xl font-bold text-gray-800 dark:text-white">15 min</p>
+                                    </div>
+                                </div>
+                                <div class="space-y-2">
+                                    <div v-for="i in 3" :key="i" class="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
+                                        <div class="flex items-center space-x-3">
+                                            <span class="text-lg font-semibold text-gray-600 dark:text-gray-300">#A{{ 11 + i }}</span>
+                                            <img :src="`https://picsum.photos/seed/patient${i}/32/32`" alt="Patient" class="w-8 h-8 rounded-full">
+                                            <span class="text-sm text-gray-700 dark:text-gray-300">Patient {{ i }}</span>
+                                        </div>
+                                        <span class="text-sm text-gray-500 dark:text-gray-400">{{ 5 * i }} min</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Today's Appointments -->
+                        <div class="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-sm">
+                            <div class="flex items-center justify-between mb-4">
+                                <h3 class="text-xl font-bold text-gray-800 dark:text-white">Today's Appointments</h3>
+                                <button @click="currentModule = 'AppointmentBooking'" class="text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300">
+                                    <i class="fas fa-plus-circle"></i>
+                                </button>
+                            </div>
+                            <div class="space-y-3">
+                                <div v-for="apt in todayAppointments" :key="apt.id" class="border-l-4 border-indigo-500 pl-4 py-2">
+                                    <div class="flex items-center justify-between">
+                                        <div>
+                                            <p class="font-semibold text-gray-800 dark:text-white">{{ apt.doctor }}</p>
+                                            <p class="text-sm text-gray-600 dark:text-gray-300">{{ apt.time }} • {{ apt.department }}</p>
+                                        </div>
+                                        <span :class="['px-2 py-1 rounded-full text-xs font-semibold', apt.status === 'Confirmed' ? 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200' : 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200']">
+                                            {{ apt.status }}
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Health Insights -->
+                    <div class="bg-gradient-to-r from-indigo-500 to-purple-600 rounded-xl p-6 text-white">
+                        <h3 class="text-xl font-bold mb-4">Health Insights</h3>
+                        <div class="grid md:grid-cols-3 gap-6">
+                            <div>
+                                <p class="text-sm opacity-75 mb-1">Blood Pressure</p>
+                                <p class="text-2xl font-bold">120/80</p>
+                                <p class="text-xs opacity-75">Normal</p>
+                            </div>
+                            <div>
+                                <p class="text-sm opacity-75 mb-1">Blood Sugar</p>
+                                <p class="text-2xl font-bold">95 mg/dL</p>
+                                <p class="text-xs opacity-75">Fasting</p>
+                            </div>
+                            <div>
+                                <p class="text-sm opacity-75 mb-1">BMI</p>
+                                <p class="text-2xl font-bold">23.5</p>
+                                <p class="text-xs opacity-75">Healthy</p>
+                            </div>
+                        </div>
+                    </div>
+                </main>
+            </div>
+        </div>
+
+        <!-- Doctor Dashboard Module -->
+        <div v-if="currentModule === 'DoctorDashboard'" class="min-h-screen bg-gray-50 dark:bg-gray-900">
+            <!-- Header -->
+            <header class="bg-white dark:bg-gray-800 shadow-sm sticky top-0 z-40">
+                <div class="container mx-auto px-4 py-4">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center space-x-4">
+                            <button @click="currentModule = 'LandingPage'" class="text-gray-600 dark:text-gray-300 hover:text-gray-800 dark:hover:text-white">
+                                <i class="fas fa-arrow-left text-xl"></i>
+                            </button>
+                            <div class="flex items-center space-x-3">
+                                <div class="bg-green-100 dark:bg-green-900 rounded-full p-2">
+                                    <i class="fas fa-user-md text-green-600 dark:text-green-300"></i>
+                                </div>
+                                <h1 class="text-xl font-bold text-gray-800 dark:text-white">Dr. Sarah Johnson</h1>
+                                <span class="bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-200 text-xs font-semibold px-2.5 py-0.5 rounded-full">
+                                    Online
+                                </span>
+                            </div>
+                        </div>
+                        <div class="flex items-center space-x-4">
+                            <button @click="currentModule = 'Emergency'" class="bg-red-600 text-white px-4 py-2 rounded-lg font-semibold hover:bg-red-700 transition emergency-pulse">
+                                <i class="fas fa-exclamation-triangle mr-2"></i>Emergency
+                            </button>
+                            <div class="flex items-center space-x-2">
+                                <img src="https://picsum.photos/seed/doctor/40/40" alt="Doctor" class="w-10 h-10 rounded-full">
+                                <div>
+                                    <p class="text-sm font-semibold text-gray-800 dark:text-white">Cardiology</p>
+                                    <p class="text-xs text-gray-500 dark:text-gray-400">Room 204</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Main Content -->
+            <div class="container mx-auto px-4 py-8">
+                <!-- Today's Schedule -->
+                <div class="grid lg:grid-cols-3 gap-6 mb-8">
+                    <div class="lg:col-span-2 bg-white dark:bg-gray-800 rounded-xl p-6 shadow-sm">
+                        <h3 class="text-xl font-bold text-gray-800 dark:text-white mb-4">Today's Schedule</h3>
+                        <div class="space-y-3">
+                            <div v-for="patient in doctorSchedule" :key="patient.id" 
+                                 :class="['p-4 rounded-lg border-l-4', patient.status === 'current' ? 'bg-blue-50 dark:bg-blue-900 border-blue-500' : 'bg-gray-50 dark:bg-gray-700 border-gray-300 dark:border-gray-600']">
+                                <div class="flex items-center justify-between">
+                                    <div class="flex items-center space-x-4">
+                                        <img :src="`https://picsum.photos/seed/doc${patient.id}/48/48`" alt="Patient" class="w-12 h-12 rounded-full">
+                                        <div>
+                                            <p class="font-semibold text-gray-800 dark:text-white">{{ patient.name }}</p>
+                                            <p class="text-sm text-gray-600 dark:text-gray-300">{{ patient.time }} • {{ patient.reason }}</p>
+                                        </div>
+                                    </div>
+                                    <div class="flex space-x-2">
+                                        <button v-if="patient.status === 'current'" class="bg-green-600 text-white px-3 py-1 rounded-lg text-sm hover:bg-green-700 transition">
+                                            Start Consultation
+                                        </button>
+                                        <button class="bg-blue-600 text-white px-3 py-1 rounded-lg text-sm hover:bg-blue-700 transition">
+                                            View Details
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Quick Stats -->
+                    <div class="space-y-6">
+                        <div class="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-sm">
+                            <h3 class="text-lg font-bold text-gray-800 dark:text-white mb-4">Today's Stats</h3>
+                            <div class="space-y-4">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-gray-600 dark:text-gray-300">Patients Seen</span>
+                                    <span class="text-2xl font-bold text-gray-800 dark:text-white">12/15</span>
+                                </div>
+                                <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
+                                    <div class="bg-green-600 h-2 rounded-full" style="width: 80%"></div>
+                                </div>
+                                <div class="flex items-center justify-between">
+                                    <span class="text-gray-600 dark:text-gray-300">Avg. Consultation</span>
+                                    <span class="text-xl font-bold text-gray-800 dark:text-white">18 min</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bg-gradient-to-r from-green-500 to-teal-600 rounded-xl p-6 text-white">
+                            <h3 class="text-lg font-bold mb-2">Next Patient</h3>
+                            <div class="flex items-center space-x-3">
+                                <img src="https://picsum.photos/seed/next/48/48" alt="Next Patient" class="w-12 h-12 rounded-full">
+                                <div>
+                                    <p class="font-semibold">Michael Chen</p>
+                                    <p class="text-sm opacity-75">In 5 minutes</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Patient Queue -->
+                <div class="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-sm">
+                    <h3 class="text-xl font-bold text-gray-800 dark:text-white mb-4">Waiting Queue</h3>
+                    <div class="overflow-x-auto">
+                        <table class="w-full">
+                            <thead>
+                                <tr class="text-left text-gray-600 dark:text-gray-300 border-b dark:border-gray-700">
+                                    <th class="pb-3">Token</th>
+                                    <th class="pb-3">Patient</th>
+                                    <th class="pb-3">Time</th>
+                                    <th class="pb-3">Priority</th>
+                                    <th class="pb-3">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr v-for="patient in waitingQueue" :key="patient.id" class="border-b dark:border-gray-700">
+                                    <td class="py-3 font-semibold text-gray-800 dark:text-white">#{{ patient.token }}</td>
+                                    <td class="py-3">
+                                        <div class="flex items-center space-x-2">
+                                            <img :src="`https://picsum.photos/seed/queue${patient.id}/32/32`" alt="Patient" class="w-8 h-8 rounded-full">
+                                            <span class="text-gray-800 dark:text-white">{{ patient.name }}</span>
+                                        </div>
+                                    </td>
+                                    <td class="py-3 text-gray-600 dark:text-gray-300">{{ patient.waitTime }} min</td>
+                                    <td class="py-3">
+                                        <span :class="['px-2 py-1 rounded-full text-xs font-semibold', 
+                                            patient.priority === 'High' ? 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200' : 
+                                            patient.priority === 'Medium' ? 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200' : 
+                                            'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200']">
+                                            {{ patient.priority }}
+                                        </span>
+                                    </td>
+                                    <td class="py-3">
+                                        <button class="text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300">
+                                            <i class="fas fa-user-check"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Admin Panel Module -->
+        <div v-if="currentModule === 'AdminPanel'" class="min-h-screen bg-gray-50 dark:bg-gray-900">
+            <!-- Header -->
+            <header class="bg-white dark:bg-gray-800 shadow-sm sticky top-0 z-40">
+                <div class="container mx-auto px-4 py-4">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center space-x-4">
+                            <button @click="currentModule = 'LandingPage'" class="text-gray-600 dark:text-gray-300 hover:text-gray-800 dark:hover:text-white">
+                                <i class="fas fa-arrow-left text-xl"></i>
+                            </button>
+                            <div class="flex items-center space-x-3">
+                                <div class="bg-purple-100 dark:bg-purple-900 rounded-full p-2">
+                                    <i class="fas fa-user-shield text-purple-600 dark:text-purple-300"></i>
+                                </div>
+                                <h1 class="text-xl font-bold text-gray-800 dark:text-white">Admin Panel</h1>
+                            </div>
+                        </div>
+                        <div class="flex items-center space-x-4">
+                            <button @click="toggleDarkMode" class="text-gray-600 dark:text-gray-300 hover:text-gray-800 dark:hover:text-white">
+                                <i :class="darkMode ? 'fas fa-sun' : 'fas fa-moon'"></i>
+                            </button>
+                            <div class="flex items-center space-x-2">
+                                <img src="https://picsum.photos/seed/admin/40/40" alt="Admin" class="w-10 h-10 rounded-full">
+                                <div>
+                                    <p class="text-sm font-semibold text-gray-800 dark:text-white">Admin User</p>
+                                    <p class="text-xs text-gray-500 dark:text-gray-400">Super Admin</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Main Content -->
+            <div class="container mx-auto px-4 py-8">
+                <!-- Key Metrics -->
+                <div class="grid md:grid-cols-4 gap-6 mb-8">
+                    <div class="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-sm">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="bg-blue-100 dark:bg-blue-900 rounded-full p-3">
+                                <i class="fas fa-users text-blue-600 dark:text-blue-300"></i>
+                            </div>
+                            <span class="text-sm text-green-600 dark:text-green-400 font-semibold">+12%</span>
+                        </div>
+                        <p class="text-2xl font-bold text-gray-800 dark:text-white">1,234</p>
+                        <p class="text-sm text-gray-600 dark:text-gray-300">Total Patients</p>
+                    </div>
+                    <div class="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-sm">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="bg-green-100 dark:bg-green-900 rounded-full p-3">
+                                <i class="fas fa-user-md text-green-600 dark:text-green-300"></i>
+                            </div>
+                            <span class="text-sm text-gray-600 dark:text-gray-400">Active</span>
+                        </div>
+                        <p class="text-2xl font-bold text-gray-800 dark:text-white">45</p>
+                        <p class="text-sm text-gray-600 dark:text-gray-300">Doctors</p>
+                    </div>
+                    <div class="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-sm">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="bg-purple-100 dark:bg-purple-900 rounded-full p-3">
+                                <i class="fas fa-bed text-purple-600 dark:text-purple-300"></i>
+                            </div>
+                            <span class="text-sm text-yellow-600 dark:text-yellow-400 font-semibold">78%</span>
+                        </div>
+                        <p class="text-2xl font-bold text-gray-800 dark:text-white">156/200</p>
+                        <p class="text-sm text-gray-600 dark:text-gray-300">Bed Occupancy</p>
+                    </div>
+                    <div class="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-sm">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="bg-orange-100 dark:bg-orange-900 rounded-full p-3">
+                                <i class="fas fa-pills text-orange-600 dark:text-orange-300"></i>
+                            </div>
+                            <span class="text-sm text-red-600 dark:text-red-400 font-semibold">Low</span>
+                        </div>
+                        <p class="text-2xl font-bold text-gray-800 dark:text-white">89%</p>
+                        <p class="text-sm text-gray-600 dark:text-gray-300">Inventory Status</p>
+                    </div>
+                </div>
+
+                <!-- Department Overview -->
+                <div class="grid lg:grid-cols-2 gap-6 mb-8">
+                    <div class="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-sm">
+                        <h3 class="text-xl font-bold text-gray-800 dark:text-white mb-4">Department Status</h3>
+                        <div class="space-y-4">
+                            <div v-for="dept in adminDepartmentStatus" :key="dept.name" class="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
+                                <div class="flex items-center space-x-3">
+                                    <div :class="['w-3 h-3 rounded-full', 
+                                        dept.status === 'active' ? 'bg-green-500' : 
+                                        dept.status === 'busy' ? 'bg-yellow-500' : 'bg-red-500']"></div>
+                                    <div>
+                                        <p class="font-semibold text-gray-800 dark:text-white">{{ dept.name }}</p>
+                                        <p class="text-sm text-gray-600 dark:text-gray-300">{{ dept.patients }} patients</p>
+                                    </div>
+                                </div>
+                                <span :class="['text-xs px-2 py-1 rounded-full font-semibold',
+                                    dept.status === 'active' ? 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200' : 
+                                    dept.status === 'busy' ? 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200' : 
+                                    'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200']">
+                                    {{ dept.status.toUpperCase() }}
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Staff Management -->
+                    <div class="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-sm">
+                        <h3 class="text-xl font-bold text-gray-800 dark:text-white mb-4">Staff Management</h3>
+                        <div class="space-y-3">
+                            <div v-for="staff in staffList" :key="staff.id" class="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
+                                <div class="flex items-center space-x-3">
+                                    <img :src="`https://picsum.photos/seed/staff${staff.id}/40/40`" alt="Staff" class="w-10 h-10 rounded-full">
+                                    <div>
+                                        <p class="font-semibold text-gray-800 dark:text-white">{{ staff.name }}</p>
+                                        <p class="text-sm text-gray-600 dark:text-gray-300">{{ staff.role }} • {{ staff.department }}</p>
+                                    </div>
+                                </div>
+                                <div class="flex space-x-2">
+                                    <button class="text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                    <button class="text-red-600 dark:text-red-400 hover:text-red-700 dark:hover:text-red-300">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="grid md:grid-cols-3 gap-6">
+                    <button @click="sendEmergencyAlert" class="bg-red-600 text-white p-6 rounded-xl hover:bg-red-700 transition card-hover">
+                        <i class="fas fa-exclamation-triangle text-3xl mb-3"></i>
+                        <p class="font-bold">Send Emergency Alert</p>
+                    </button>
+                    <button @click="currentModule = 'Analytics'" class="bg-blue-600 text-white p-6 rounded-xl hover:bg-blue-700 transition card-hover">
+                        <i class="fas fa-chart-line text-3xl mb-3"></i>
+                        <p class="font-bold">View Analytics</p>
+                    </button>
+                    <button @click="currentModule = 'Settings'" class="bg-purple-600 text-white p-6 rounded-xl hover:bg-purple-700 transition card-hover">
+                        <i class="fas fa-cog text-3xl mb-3"></i>
+                        <p class="font-bold">System Settings</p>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Queue Tracker Module -->
+        <div v-if="currentModule === 'QueueTracker'" class="min-h-screen bg-gray-50 dark:bg-gray-900">
+            <div class="container mx-auto px-4 py-8">
+                <h2 class="text-3xl font-bold text-gray-800 dark:text-white mb-8">Real-time Queue Tracker</h2>
+                
+                <!-- Department Tabs -->
+                <div class="flex space-x-2 mb-6 overflow-x-auto">
+                    <button v-for="dept in departmentQueues" :key="dept.name"
+                            @click="selectedDept = dept.name"
+                            :class="['px-4 py-2 rounded-lg font-semibold whitespace-nowrap transition', 
+                                selectedDept === dept.name ? 'bg-indigo-600 text-white' : 'bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300']">
+                        {{ dept.name }}
+                    </button>
+                </div>
+
+                <!-- Department Queues -->
+                <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <div v-for="dept in filteredDepartments" :key="dept.name" class="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-sm">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="text-lg font-bold text-gray-800 dark:text-white">{{ dept.name }}</h3>
+                            <span :class="['px-2 py-1 rounded-full text-xs font-semibold', 
+                                dept.status === 'Active' ? 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200' : 
+                                'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200']">
+                                {{ dept.status }}
+                            </span>
+                        </div>
+                        <div class="space-y-3">
+                            <div class="flex items-center justify-between">
+                                <span class="text-gray-600 dark:text-gray-300">Current Token</span>
+                                <span class="text-xl font-bold text-indigo-600 dark:text-indigo-400">{{ dept.currentToken }}</span>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <span class="text-gray-600 dark:text-gray-300">Waiting</span>
+                                <span class="text-xl font-bold text-gray-800 dark:text-white">{{ dept.waiting }}</span>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <span class="text-gray-600 dark:text-gray-300">Avg Wait Time</span>
+                                <span class="text-xl font-bold text-gray-800 dark:text-white">{{ dept.avgWaitTime }} min</span>
+                            </div>
+                        </div>
+                        <div class="mt-4 pt-4 border-t dark:border-gray-700">
+                            <div class="flex items-center justify-between text-sm">
+                                <span class="text-gray-600 dark:text-gray-300">Next in</span>
+                                <span class="font-semibold text-gray-800 dark:text-white">{{ dept.nextIn }} min</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Live Queue Display -->
+                <div class="mt-8 bg-white dark:bg-gray-800 rounded-xl p-6 shadow-sm">
+                    <h3 class="text-xl font-bold text-gray-800 dark:text-white mb-4">Live Queue Display</h3>
+                    <div class="grid md:grid-cols-2 gap-6">
+                        <div>
+                            <h4 class="font-semibold text-gray-700 dark:text-gray-300 mb-3">Now Serving</h4>
+                            <div class="space-y-2">
+                                <div v-for="serving in nowServing" :key="serving.dept" class="p-3 bg-green-50 dark:bg-green-900 rounded-lg">
+                                    <div class="flex items-center justify-between">
+                                        <div>
+                                            <p class="font-semibold text-gray-800 dark:text-white">{{ serving.dept }}</p>
+                                            <p class="text-sm text-gray-600 dark:text-gray-300">Token: {{ serving.token }}</p>
+                                        </div>
+                                        <i class="fas fa-microphone text-green-600 dark:text-green-400"></i>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div>
+                            <h4 class="font-semibold text-gray-700 dark:text-gray-300 mb-3">Queue Analytics</h4>
+                            <canvas id="queueChart" width="400" height="200"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Appointment Booking Module -->
+        <div v-if="currentModule === 'AppointmentBooking'" class="min-h-screen bg-gray-50 dark:bg-gray-900">
+            <div class="container mx-auto px-4 py-8">
+                <h2 class="text-3xl font-bold text-gray-800 dark:text-white mb-8">Book Appointment</h2>
+                
+                <div class="grid lg:grid-cols-3 gap-8">
+                    <!-- Booking Form -->
+                    <div class="lg:col-span-2">
+                        <div class="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-sm">
+                            <form @submit.prevent="bookAppointment" class="space-y-6">
+                                <!-- Department Selection -->
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Select Department</label>
+                                    <div class="grid grid-cols-2 md:grid-cols-3 gap-3">
+                                        <button v-for="dept in departments" :key="dept.id"
+                                                @click="selectedDepartment = dept.id"
+                                                :class="['p-3 rounded-lg border-2 transition', selectedDepartment === dept.id ? 'border-indigo-500 bg-indigo-50 dark:bg-indigo-900' : 'border-gray-200 dark:border-gray-600']">
+                                            <i :class="dept.icon + ' text-xl mb-1'"></i>
+                                            <p class="text-sm font-medium">{{ dept.name }}</p>
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <!-- Doctor Selection -->
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Select Doctor</label>
+                                    <select v-model="selectedDoctor" class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-indigo-500 dark:bg-gray-700 dark:text-white">
+                                        <option v-for="doctor in doctors" :key="doctor.id" :value="doctor.id">
+                                            Dr. {{ doctor.name }} - {{ doctor.specialty }}
+                                        </option>
+                                    </select>
+                                </div>
+
+                                <!-- AI Symptom Checker -->
+                                <div class="bg-blue-50 dark:bg-blue-900 rounded-lg p-4">
+                                    <h4 class="font-semibold text-gray-800 dark:text-white mb-2">
+                                        <i class="fas fa-robot mr-2"></i>AI Symptom Checker
+                                    </h4>
+                                    <textarea v-model="symptoms" rows="3" 
+                                              class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg dark:bg-gray-700 dark:text-white"
+                                              placeholder="Describe your symptoms..."></textarea>
+                                    <button type="button" @click="analyzeSymptoms" class="mt-2 text-sm text-indigo-600 dark:text-indigo-400 font-semibold">
+                                        Analyze Symptoms →
+                                    </button>
+                                </div>
+
+                                <!-- Date & Time Selection -->
+                                <div class="grid md:grid-cols-2 gap-4">
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Select Date</label>
+                                        <input type="date" v-model="appointmentDate" 
+                                               class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-indigo-500 dark:bg-gray-700 dark:text-white">
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Select Time</label>
+                                        <select v-model="appointmentTime" class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-indigo-500 dark:bg-gray-700 dark:text-white">
+                                            <option v-for="time in availableTimes" :key="time" :value="time">{{ time }}</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <!-- Appointment Type -->
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Appointment Type</label>
+                                    <div class="grid grid-cols-2 gap-3">
+                                        <label class="flex items-center space-x-2">
+                                            <input type="radio" v-model="appointmentType" value="in-person" class="text-indigo-600">
+                                            <span class="text-gray-700 dark:text-gray-300">In-Person</span>
+                                        </label>
+                                        <label class="flex items-center space-x-2">
+                                            <input type="radio" v-model="appointmentType" value="video" class="text-indigo-600">
+                                            <span class="text-gray-700 dark:text-gray-300">Video Consultation</span>
+                                        </label>
+                                    </div>
+                                </div>
+
+                                <button type="submit" class="w-full bg-indigo-600 text-white py-3 rounded-lg font-semibold hover:bg-indigo-700 transition">
+                                    Book Appointment
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- Sidebar -->
+                    <div class="space-y-6">
+                        <!-- Upcoming Appointments -->
+                        <div class="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-sm">
+                            <h3 class="text-lg font-bold text-gray-800 dark:text-white mb-4">Your Appointments</h3>
+                            <div class="space-y-3">
+                                <div v-for="apt in upcomingAppointments" :key="apt.id" class="p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
+                                    <p class="font-semibold text-gray-800 dark:text-white">{{ apt.doctor }}</p>
+                                    <p class="text-sm text-gray-600 dark:text-gray-300">{{ apt.date }} at {{ apt.time }}</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Quick Tips -->
+                        <div class="bg-gradient-to-r from-purple-500 to-pink-500 rounded-xl p-6 text-white">
+                            <h3 class="text-lg font-bold mb-3">Booking Tips</h3>
+                            <ul class="space-y-2 text-sm">
+                                <li><i class="fas fa-check mr-2"></i>Book early for better slots</li>
+                                <li><i class="fas fa-check mr-2"></i>Use AI symptom checker for recommendations</li>
+                                <li><i class="fas fa-check mr-2"></i>Video consult available for follow-ups</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Chatbot Assistant Module -->
+        <div v-if="currentModule === 'ChatbotAssistant'" class="min-h-screen bg-gray-50 dark:bg-gray-900">
+            <div class="container mx-auto px-4 py-8">
+                <div class="max-w-4xl mx-auto">
+                    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm overflow-hidden">
+                        <!-- Chat Header -->
+                        <div class="bg-gradient-to-r from-indigo-500 to-purple-600 p-6 text-white">
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center space-x-3">
+                                    <div class="bg-white bg-opacity-20 rounded-full p-3">
+                                        <i class="fas fa-robot text-2xl"></i>
+                                    </div>
+                                    <div>
+                                        <h2 class="text-xl font-bold">MediBot Assistant</h2>
+                                        <p class="text-sm opacity-75">Always here to help</p>
+                                    </div>
+                                </div>
+                                <div class="flex items-center space-x-2">
+                                    <span class="bg-green-400 w-3 h-3 rounded-full"></span>
+                                    <span class="text-sm">Online</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Chat Messages -->
+                        <div class="h-96 overflow-y-auto p-6 space-y-4">
+                            <div v-for="message in chatMessages" :key="message.id" 
+                                 :class="['flex', message.sender === 'bot' ? 'justify-start' : 'justify-end']">
+                                <div :class="['max-w-xs lg:max-w-md px-4 py-3 rounded-lg', 
+                                    message.sender === 'bot' ? 'bg-gray-100 dark:bg-gray-700' : 'bg-indigo-600 text-white']">
+                                    <p class="text-sm">{{ message.text }}</p>
+                                    <p class="text-xs mt-1 opacity-75">{{ message.time }}</p>
+                                </div>
+                            </div>
+                            
+                            <!-- Typing Indicator -->
+                            <div v-if="isTyping" class="flex justify-start">
+                                <div class="bg-gray-100 dark:bg-gray-700 px-4 py-3 rounded-lg">
+                                    <div class="typing-indicator flex space-x-1">
+                                        <span class="w-2 h-2 bg-gray-400 rounded-full"></span>
+                                        <span class="w-2 h-2 bg-gray-400 rounded-full"></span>
+                                        <span class="w-2 h-2 bg-gray-400 rounded-full"></span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Quick Actions -->
+                        <div class="px-6 py-3 border-t dark:border-gray-700">
+                            <div class="flex flex-wrap gap-2 mb-3">
+                                <button v-for="action in quickActions" :key="action" 
+                                        @click="sendQuickAction(action)"
+                                        class="px-3 py-1 bg-gray-100 dark:bg-gray-700 rounded-full text-sm hover:bg-gray-200 dark:hover:bg-gray-600 transition">
+                                    {{ action }}
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Input Area -->
+                        <div class="p-6 border-t dark:border-gray-700">
+                            <div class="flex items-center space-x-3">
+                                <button @click="toggleVoiceInput" 
+                                        :class="['p-3 rounded-lg transition', isListening ? 'bg-red-100 text-red-600' : 'bg-gray-100 text-gray-600 hover:bg-gray-200']">
+                                    <i class="fas fa-microphone"></i>
+                                </button>
+                                <input v-model="userInput" @keyup.enter="sendMessage" 
+                                       type="text" placeholder="Type your message..."
+                                       class="flex-1 px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-indigo-500 dark:bg-gray-700 dark:text-white">
+                                <button @click="sendMessage" class="bg-indigo-600 text-white px-6 py-3 rounded-lg hover:bg-indigo-700 transition">
+                                    <i class="fas fa-paper-plane"></i>
+                                </button>
+                            </div>
+                            
+                            <!-- Voice Wave Animation -->
+                            <div v-if="isListening" class="mt-3 flex justify-center">
+                                <div class="voice-wave">
+                                    <span></span>
+                                    <span></span>
+                                    <span></span>
+                                    <span></span>
+                                    <span></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Emergency Module -->
+        <div v-if="currentModule === 'Emergency'" class="min-h-screen bg-red-50 dark:bg-red-900">
+            <div class="container mx-auto px-4 py-8">
+                <div class="max-w-md mx-auto">
+                    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-xl p-8">
+                        <div class="text-center mb-6">
+                            <div class="bg-red-100 dark:bg-red-900 rounded-full w-20 h-20 flex items-center justify-center mx-auto mb-4 emergency-pulse">
+                                <i class="fas fa-exclamation-triangle text-3xl text-red-600 dark:text-red-300"></i>
+                            </div>
+                            <h2 class="text-2xl font-bold text-gray-800 dark:text-white mb-2">Emergency Access</h2>
+                            <p class="text-gray-600 dark:text-gray-300">Skip the queue for critical situations</p>
+                        </div>
+
+                        <form @submit.prevent="handleEmergencyAccess" class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Emergency Type</label>
+                                <select v-model="emergencyType" class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-red-500 dark:bg-gray-700 dark:text-white">
+                                    <option>Medical Emergency</option>
+                                    <option>Accident/Trauma</option>
+                                    <option>Cardiac Emergency</option>
+                                    <option>Other Critical</option>
+                                </select>
+                            </div>
+
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Patient ID (Optional)</label>
+                                <input type="text" v-model="patientId" 
+                                       class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-red-500 dark:bg-gray-700 dark:text-white"
+                                       placeholder="Enter patient ID if available">
+                            </div>
+
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Mobile Number</label>
+                                <input type="tel" v-model="emergencyPhone" required
+                                       class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-red-500 dark:bg-gray-700 dark:text-white"
+                                       placeholder="Enter mobile for OTP">
+                            </div>
+
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">OTP Verification</label>
+                                <div class="flex space-x-2">
+                                    <input v-for="i in 6" :key="i" 
+                                           type="text" maxlength="1"
+                                           class="w-12 h-12 text-center border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-red-500 dark:bg-gray-700 dark:text-white">
+                                </div>
+                                <button type="button" class="mt-2 text-sm text-red-600 dark:text-red-400 hover:underline">
+                                    Resend OTP
+                                </button>
+                            </div>
+
+                            <button type="submit" class="w-full bg-red-600 text-white py-3 rounded-lg font-semibold hover:bg-red-700 transition">
+                                Get Immediate Access
+                            </button>
+                        </form>
+
+                        <div class="mt-6 p-4 bg-yellow-50 dark:bg-yellow-900 rounded-lg">
+                            <p class="text-sm text-yellow-800 dark:text-yellow-200">
+                                <i class="fas fa-info-circle mr-2"></i>
+                                This feature is strictly for medical emergencies only. Misuse may result in penalties.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Analytics Module -->
+        <div v-if="currentModule === 'Analytics'" class="min-h-screen bg-gray-50 dark:bg-gray-900">
+            <div class="container mx-auto px-4 py-8">
+                <h2 class="text-3xl font-bold text-gray-800 dark:text-white mb-8">Analytics Dashboard</h2>
+                
+                <!-- Key Metrics -->
+                <div class="grid md:grid-cols-4 gap-6 mb-8">
+                    <div class="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-sm">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-gray-600 dark:text-gray-300">Total Patients</span>
+                            <i class="fas fa-users text-blue-500"></i>
+                        </div>
+                        <p class="text-3xl font-bold text-gray-800 dark:text-white">2,456</p>
+                        <p class="text-sm text-green-600 dark:text-green-400 mt-2">
+                            <i class="fas fa-arrow-up"></i> 12% from last month
+                        </p>
+                    </div>
+                    <div class="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-sm">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-gray-600 dark:text-gray-300">Avg Wait Time</span>
+                            <i class="fas fa-clock text-green-500"></i>
+                        </div>
+                        <p class="text-3xl font-bold text-gray-800 dark:text-white">18 min</p>
+                        <p class="text-sm text-green-600 dark:text-green-400 mt-2">
+                            <i class="fas fa-arrow-down"></i> 5 min improvement
+                        </p>
+                    </div>
+                    <div class="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-sm">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-gray-600 dark:text-gray-300">Satisfaction</span>
+                            <i class="fas fa-smile text-yellow-500"></i>
+                        </div>
+                        <p class="text-3xl font-bold text-gray-800 dark:text-white">94%</p>
+                        <p class="text-sm text-green-600 dark:text-green-400 mt-2">
+                            <i class="fas fa-arrow-up"></i> 3% increase
+                        </p>
+                    </div>
+                    <div class="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-sm">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-gray-600 dark:text-gray-300">Revenue</span>
+                            <i class="fas fa-dollar-sign text-purple-500"></i>
+                        </div>
+                        <p class="text-3xl font-bold text-gray-800 dark:text-white">$125K</p>
+                        <p class="text-sm text-green-600 dark:text-green-400 mt-2">
+                            <i class="fas fa-arrow-up"></i> 8% growth
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Charts -->
+                <div class="grid lg:grid-cols-2 gap-6">
+                    <div class="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-sm">
+                        <h3 class="text-lg font-bold text-gray-800 dark:text-white mb-4">Patient Flow</h3>
+                        <canvas id="patientFlowChart"></canvas>
+                    </div>
+                    <div class="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-sm">
+                        <h3 class="text-lg font-bold text-gray-800 dark:text-white mb-4">Department Distribution</h3>
+                        <canvas id="deptDistChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Settings Module -->
+        <div v-if="currentModule === 'Settings'" class="min-h-screen bg-gray-50 dark:bg-gray-900">
+            <div class="container mx-auto px-4 py-8">
+                <h2 class="text-3xl font-bold text-gray-800 dark:text-white mb-8">Settings</h2>
+                
+                <div class="grid lg:grid-cols-3 gap-6">
+                    <!-- Profile Settings -->
+                    <div class="lg:col-span-2 space-y-6">
+                        <div class="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-sm">
+                            <h3 class="text-lg font-bold text-gray-800 dark:text-white mb-4">Profile Settings</h3>
+                            <form class="space-y-4">
+                                <div class="grid md:grid-cols-2 gap-4">
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">First Name</label>
+                                        <input type="text" value="John" class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg dark:bg-gray-700 dark:text-white">
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Last Name</label>
+                                        <input type="text" value="Doe" class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg dark:bg-gray-700 dark:text-white">
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Email</label>
+                                    <input type="email" value="john.doe@example.com" class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg dark:bg-gray-700 dark:text-white">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Phone</label>
+                                    <input type="tel" value="+1 234 567 8900" class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg dark:bg-gray-700 dark:text-white">
+                                </div>
+                                <button type="submit" class="bg-indigo-600 text-white px-6 py-2 rounded-lg font-semibold hover:bg-indigo-700 transition">
+                                    Save Changes
+                                </button>
+                            </form>
+                        </div>
+
+                        <!-- Notification Preferences -->
+                        <div class="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-sm">
+                            <h3 class="text-lg font-bold text-gray-800 dark:text-white mb-4">Notification Preferences</h3>
+                            <div class="space-y-3">
+                                <label class="flex items-center justify-between">
+                                    <span class="text-gray-700 dark:text-gray-300">Email Notifications</span>
+                                    <input type="checkbox" checked class="toggle">
+                                </label>
+                                <label class="flex items-center justify-between">
+                                    <span class="text-gray-700 dark:text-gray-300">SMS Alerts</span>
+                                    <input type="checkbox" checked class="toggle">
+                                </label>
+                                <label class="flex items-center justify-between">
+                                    <span class="text-gray-700 dark:text-gray-300">Push Notifications</span>
+                                    <input type="checkbox" checked class="toggle">
+                                </label>
+                                <label class="flex items-center justify-between">
+                                    <span class="text-gray-700 dark:text-gray-300">Emergency Alerts</span>
+                                    <input type="checkbox" checked class="toggle">
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Security Settings -->
+                        <div class="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-sm">
+                            <h3 class="text-lg font-bold text-gray-800 dark:text-white mb-4">Security Settings</h3>
+                            <div class="space-y-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Current Password</label>
+                                    <input type="password" class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg dark:bg-gray-700 dark:text-white">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">New Password</label>
+                                    <input type="password" class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg dark:bg-gray-700 dark:text-white">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Confirm New Password</label>
+                                    <input type="password" class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg dark:bg-gray-700 dark:text-white">
+                                </div>
+                                <button type="button" class="bg-indigo-600 text-white px-6 py-2 rounded-lg font-semibold hover:bg-indigo-700 transition">
+                                    Update Password
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Sidebar -->
+                    <div class="space-y-6">
+                        <!-- Theme Settings -->
+                        <div class="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-sm">
+                            <h3 class="text-lg font-bold text-gray-800 dark:text-white mb-4">Appearance</h3>
+                            <div class="space-y-3">
+                                <label class="flex items-center justify-between">
+                                    <span class="text-gray-700 dark:text-gray-300">Dark Mode</span>
+                                    <button @click="toggleDarkMode" :class="['relative inline-flex h-6 w-11 items-center rounded-full transition-colors', darkMode ? 'bg-indigo-600' : 'bg-gray-200']">
+                                        <span :class="['inline-block h-4 w-4 transform rounded-full bg-white transition-transform', darkMode ? 'translate-x-6' : 'translate-x-1']"></span>
+                                    </button>
+                                </label>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Language</label>
+                                    <select class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg dark:bg-gray-700 dark:text-white">
+                                        <option>English</option>
+                                        <option>Spanish</option>
+                                        <option>French</option>
+                                        <option>German</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Quick Actions -->
+                        <div class="bg-gradient-to-r from-purple-500 to-pink-500 rounded-xl p-6 text-white">
+                            <h3 class="text-lg font-bold mb-3">Quick Actions</h3>
+                            <div class="space-y-2">
+                                <button class="w-full bg-white bg-opacity-20 hover:bg-opacity-30 px-4 py-2 rounded-lg text-left transition">
+                                    <i class="fas fa-download mr-2"></i>Download Data
+                                </button>
+                                <button class="w-full bg-white bg-opacity-20 hover:bg-opacity-30 px-4 py-2 rounded-lg text-left transition">
+                                    <i class="fas fa-share-alt mr-2"></i>Share Profile
+                                </button>
+                                <button class="w-full bg-white bg-opacity-20 hover:bg-opacity-30 px-4 py-2 rounded-lg text-left transition">
+                                    <i class="fas fa-sign-out-alt mr-2"></i>Sign Out
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Floating Action Button -->
+        <div class="fixed bottom-6 right-6 z-50">
+            <button @click="toggleChatbot" 
+                    class="bg-indigo-600 text-white rounded-full w-14 h-14 flex items-center justify-center shadow-lg hover:bg-indigo-700 transition transform hover:scale-110">
+                <i class="fas fa-comments text-xl"></i>
+            </button>
+        </div>
+
+        <!-- Global Notification Toast -->
+        <div v-if="globalNotification.show" 
+             class="fixed top-4 right-4 z-50 notification-slide">
+            <div :class="['rounded-lg shadow-xl p-4 flex items-center space-x-3 min-w-[300px]', 
+                globalNotification.type === 'success' ? 'bg-green-500' :
+                globalNotification.type === 'error' ? 'bg-red-500' :
+                globalNotification.type === 'warning' ? 'bg-yellow-500' :
+                'bg-blue-500']">
+                <i :class="globalNotification.icon + ' text-white'"></i>
+                <div class="flex-1">
+                    <p class="font-semibold text-white">{{ globalNotification.title }}</p>
+                    <p class="text-sm text-white opacity-90">{{ globalNotification.message }}</p>
+                </div>
+                <button @click="globalNotification.show = false" class="text-white hover:text-gray-200">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const { createApp } = Vue;
+
+        createApp({
+            data() {
+                return {
+                    currentModule: 'LandingPage',
+                    darkMode: false,
+                    sidebarOpen: true,
+                    showNotifications: false,
+                    showPassword: false,
+                    isTyping: false,
+                    isListening: false,
+                    unreadCount: 5,
+                    selectedRole: 'patient',
+                    selectedDepartment: null,
+                    selectedDoctor: null,
+                    selectedDept: 'All',
+                    appointmentDate: '',
+                    appointmentTime: '',
+                    appointmentType: 'in-person',
+                    symptoms: '',
+                    emergencyType: '',
+                    patientId: '',
+                    emergencyPhone: '',
+                    loginForm: {
+                        email: '',
+                        password: ''
+                    },
+                    userInput: '',
+                    globalNotification: {
+                        show: false,
+                        title: '',
+                        message: '',
+                        type: 'success',
+                        icon: 'fas fa-check-circle'
+                    },
+                    authRoles: [
+                        { id: 'patient', name: 'Patient', icon: 'fas fa-user-injured' },
+                        { id: 'doctor', name: 'Doctor', icon: 'fas fa-user-md' },
+                        { id: 'admin', name: 'Admin', icon: 'fas fa-user-shield' },
+                        { id: 'superadmin', name: 'Super Admin', icon: 'fas fa-user-cog' }
+                    ],
+                    patientSidebarItems: [
+                        { id: 1, name: 'Dashboard', icon: 'fas fa-home', module: 'PatientDashboard' },
+                        { id: 2, name: 'Queue Tracker', icon: 'fas fa-list-ol', module: 'QueueTracker' },
+                        { id: 3, name: 'Book Appointment', icon: 'fas fa-calendar-plus', module: 'AppointmentBooking' },
+                        { id: 4, name: 'Notifications', icon: 'fas fa-bell', module: 'Notifications' },
+                        { id: 5, name: 'Analytics', icon: 'fas fa-chart-line', module: 'Analytics' },
+                        { id: 6, name: 'Emergency', icon: 'fas fa-exclamation-triangle', module: 'Emergency' },
+                        { id: 7, name: 'Chatbot', icon: 'fas fa-robot', module: 'ChatbotAssistant' },
+                        { id: 8, name: 'Settings', icon: 'fas fa-cog', module: 'Settings' }
+                    ],
+                    todayAppointments: [
+                        { id: 1, doctor: 'Dr. Sarah Johnson', time: '10:00 AM', department: 'Cardiology', status: 'Confirmed' },
+                        { id: 2, doctor: 'Dr. Michael Chen', time: '2:00 PM', department: 'General Medicine', status: 'Confirmed' },
+                        { id: 3, doctor: 'Dr. Emily Davis', time: '4:30 PM', department: 'Dermatology', status: 'Pending' }
+                    ],
+                    doctorSchedule: [
+                        { id: 1, name: 'John Smith', time: '9:00 AM', reason: 'Follow-up', status: 'completed' },
+                        { id: 2, name: 'Emma Wilson', time: '10:00 AM', reason: 'Consultation', status: 'current' },
+                        { id: 3, name: 'Robert Brown', time: '11:00 AM', reason: 'Check-up', status: 'upcoming' },
+                        { id: 4, name: 'Lisa Anderson', time: '2:00 PM', reason: 'Review', status: 'upcoming' }
+                    ],
+                    waitingQueue: [
+                        { id: 1, token: 'C023', name: 'Alice Johnson', waitTime: 5, priority: 'High' },
+                        { id: 2, token: 'C024', name: 'Bob Smith', waitTime: 10, priority: 'Medium' },
+                        { id: 3, token: 'C025', name: 'Carol White', waitTime: 15, priority: 'Low' },
+                        { id: 4, token: 'C026', name: 'David Brown', waitTime: 20, priority: 'Medium' }
+                    ],
+                    departmentQueues: [
+                        { name: 'All', status: 'Active', currentToken: 'G045', waiting: 12, avgWaitTime: 25, nextIn: 5 },
+                        { name: 'General Medicine', status: 'Active', currentToken: 'G045', waiting: 12, avgWaitTime: 25, nextIn: 5 },
+                        { name: 'Cardiology', status: 'Active', currentToken: 'C023', waiting: 8, avgWaitTime: 30, nextIn: 8 },
+                        { name: 'Pediatrics', status: 'Busy', currentToken: 'P012', waiting: 15, avgWaitTime: 20, nextIn: 3 },
+                        { name: 'Emergency', status: 'Active', currentToken: 'E008', waiting: 5, avgWaitTime: 10, nextIn: 2 },
+                        { name: 'Orthopedics', status: 'Active', currentToken: 'O034', waiting: 7, avgWaitTime: 35, nextIn: 12 },
+                        { name: 'Dermatology', status: 'Active', currentToken: 'D019', waiting: 4, avgWaitTime: 15, nextIn: 6 }
+                    ],
+                    nowServing: [
+                        { dept: 'General Medicine', token: 'G045' },
+                        { dept: 'Cardiology', token: 'C023' },
+                        { dept: 'Emergency', token: 'E008' }
+                    ],
+                    departments: [
+                        { id: 1, name: 'General Medicine', icon: 'fas fa-stethoscope' },
+                        { id: 2, name: 'Cardiology', icon: 'fas fa-heartbeat' },
+                        { id: 3, name: 'Pediatrics', icon: 'fas fa-baby' },
+                        { id: 4, name: 'Orthopedics', icon: 'fas fa-bone' },
+                        { id: 5, name: 'Dermatology', icon: 'fas fa-allergies' },
+                        { id: 6, name: 'Emergency', icon: 'fas fa-ambulance' }
+                    ],
+                    doctors: [
+                        { id: 1, name: 'Sarah Johnson', specialty: 'Cardiology' },
+                        { id: 2, name: 'Michael Chen', specialty: 'General Medicine' },
+                        { id: 3, name: 'Emily Davis', specialty: 'Dermatology' },
+                        { id: 4, name: 'Robert Wilson', specialty: 'Orthopedics' }
+                    ],
+                    availableTimes: [
+                        '9:00 AM', '9:30 AM', '10:00 AM', '10:30 AM', '11:00 AM', '11:30 AM',
+                        '2:00 PM', '2:30 PM', '3:00 PM', '3:30 PM', '4:00 PM', '4:30 PM'
+                    ],
+                    upcomingAppointments: [
+                        { id: 1, doctor: 'Dr. Sarah Johnson', date: 'Dec 15, 2024', time: '10:00 AM' },
+                        { id: 2, doctor: 'Dr. Michael Chen', date: 'Dec 18, 2024', time: '2:00 PM' },
+                        { id: 3, doctor: 'Dr. Emily Davis', date: 'Dec 22, 2024', time: '4:00 PM' }
+                    ],
+                    chatMessages: [
+                        { id: 1, sender: 'bot', text: 'Hello! I\'m MediBot, your health assistant. How can I help you today?', time: '10:00 AM' },
+                        { id: 2, sender: 'user', text: 'I need to book an appointment', time: '10:01 AM' },
+                        { id: 3, sender: 'bot', text: 'I can help you with that! Which department would you like to visit?', time: '10:01 AM' }
+                    ],
+                    quickActions: [
+                        'Book Appointment', 'Check Queue Status', 'Find Doctor', 'Emergency Help'
+                    ],
+                    adminDepartmentStatus: [
+                        { name: 'Emergency', patients: 8, status: 'busy' },
+                        { name: 'General Medicine', patients: 12, status: 'active' },
+                        { name: 'Cardiology', patients: 5, status: 'active' },
+                        { name: 'Pediatrics', patients: 3, status: 'active' },
+                        { name: 'Orthopedics', patients: 7, status: 'busy' },
+                        { name: 'Dermatology', patients: 2, status: 'active' }
+                    ],
+                    staffList: [
+                        { id: 1, name: 'Dr. Sarah Johnson', role: 'Doctor', department: 'Cardiology' },
+                        { id: 2, name: 'Dr. Michael Chen', role: 'Doctor', department: 'General Medicine' },
+                        { id: 3, name: 'Nurse Emily Davis', role: 'Nurse', department: 'Emergency' },
+                        { id: 4, name: 'Admin Robert Wilson', role: 'Admin', department: 'Management' }
+                    ]
+                };
+            },
+            computed: {
+                filteredDepartments() {
+                    if (this.selectedDept === 'All') return this.departmentQueues.slice(1);
+                    return this.departmentQueues.filter(dept => dept.name === this.selectedDept);
+                }
+            },
+            methods: {
+                toggleDarkMode() {
+                    this.darkMode = !this.darkMode;
+                },
+                toggleSidebar() {
+                    this.sidebarOpen = !this.sidebarOpen;
+                },
+                handleLogin() {
+                    // Simulate login based on selected role
+                    if (this.selectedRole === 'patient') {
+                        this.currentModule = 'PatientDashboard';
+                    } else if (this.selectedRole === 'doctor') {
+                        this.currentModule = 'DoctorDashboard';
+                    } else if (this.selectedRole === 'admin' || this.selectedRole === 'superadmin') {
+                        this.currentModule = 'AdminPanel';
+                    }
+                    this.showGlobalNotification('Login Successful', `Welcome back, ${this.selectedRole}!`, 'success');
+                },
+                bookAppointment() {
+                    this.showGlobalNotification('Appointment Booked', 'Your appointment has been confirmed', 'success');
+                    this.currentModule = 'PatientDashboard';
+                },
+                analyzeSymptoms() {
+                    this.isTyping = true;
+                    setTimeout(() => {
+                        this.isTyping = false;
+                        this.showGlobalNotification('AI Analysis', 'Based on your symptoms, we recommend General Medicine', 'info');
+                    }, 2000);
+                },
+                handleEmergencyAccess() {
+                    this.showGlobalNotification('Emergency Access Granted', 'Please proceed to the emergency department immediately', 'warning');
+                    this.currentModule = 'PatientDashboard';
+                },
+                sendEmergencyAlert() {
+                    this.showGlobalNotification('Emergency Alert Sent', 'All staff have been notified', 'warning');
+                },
+                sendMessage() {
+                    if (this.userInput.trim()) {
+                        this.chatMessages.push({
+                            id: Date.now(),
+                            sender: 'user',
+                            text: this.userInput,
+                            time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+                        });
+                        this.userInput = '';
+                        this.isTyping = true;
+                        setTimeout(() => {
+                            this.isTyping = false;
+                            this.chatMessages.push({
+                                id: Date.now(),
+                                sender: 'bot',
+                                text: 'I understand your query. Let me help you with that.',
+                                time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+                            });
+                        }, 1500);
+                    }
+                },
+                sendQuickAction(action) {
+                    this.userInput = action;
+                    this.sendMessage();
+                },
+                toggleVoiceInput() {
+                    this.isListening = !this.isListening;
+                    if (this.isListening) {
+                        // Simulate voice recognition
+                        setTimeout(() => {
+                            this.isListening = false;
+                            this.userInput = 'Book appointment for tomorrow';
+                        }, 3000);
+                    }
+                },
+                toggleChatbot() {
+                    this.currentModule = 'ChatbotAssistant';
+                },
+                showGlobalNotification(title, message, type = 'success') {
+                    this.globalNotification = {
+                        show: true,
+                        title,
+                        message,
+                        type,
+                        icon: type === 'success' ? 'fas fa-check-circle' : 
+                              type === 'error' ? 'fas fa-exclamation-circle' : 
+                              type === 'warning' ? 'fas fa-exclamation-triangle' : 
+                              'fas fa-info-circle'
+                    };
+                    setTimeout(() => {
+                        this.globalNotification.show = false;
+                    }, 5000);
+                },
+                initCharts() {
+                    // Initialize charts when Analytics module is loaded
+                    if (this.currentModule === 'Analytics') {
+                        this.$nextTick(() => {
+                            // Patient Flow Chart
+                            const patientFlowCtx = document.getElementById('patientFlowChart');
+                            if (patientFlowCtx) {
+                                new Chart(patientFlowCtx, {
+                                    type: 'line',
+                                    data: {
+                                        labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+                                        datasets: [{
+                                            label: 'Patients',
+                                            data: [120, 150, 180, 200, 170, 140, 100],
+                                            borderColor: 'rgb(99, 102, 241)',
+                                            backgroundColor: 'rgba(99, 102, 241, 0.1)',
+                                            tension: 0.4
+                                        }]
+                                    },
+                                    options: {
+                                        responsive: true,
+                                        maintainAspectRatio: false
+                                    }
+                                });
+                            }
+
+                            // Department Distribution Chart
+                            const deptDistCtx = document.getElementById('deptDistChart');
+                            if (deptDistCtx) {
+                                new Chart(deptDistCtx, {
+                                    type: 'doughnut',
+                                    data: {
+                                        labels: ['Emergency', 'General', 'Cardiology', 'Pediatrics', 'Orthopedics'],
+                                        datasets: [{
+                                            data: [15, 30, 20, 15, 20],
+                                            backgroundColor: [
+                                                'rgb(239, 68, 68)',
+                                                'rgb(59, 130, 246)',
+                                                'rgb(34, 197, 94)',
+                                                'rgb(251, 191, 36)',
+                                                'rgb(168, 85, 247)'
+                                            ]
+                                        }]
+                                    },
+                                    options: {
+                                        responsive: true,
+                                        maintainAspectRatio: false
+                                    }
+                                });
+                            }
+                        });
+                    }
+                }
+            },
+            watch: {
+                currentModule(newModule) {
+                    if (newModule === 'Analytics') {
+                        this.initCharts();
+                    }
+                }
+            },
+            mounted() {
+                // Simulate real-time updates
+                setInterval(() => {
+                    if (this.currentModule === 'PatientDashboard') {
+                        // Update queue position randomly
+                        const queuePosition = Math.max(1, parseInt(document.querySelector('.text-blue-600')?.textContent || 12) - 1);
+                        if (queuePosition === 1) {
+                            this.showGlobalNotification('You\'re Next!', 'Please proceed to the consultation room', 'success');
+                        }
+                    }
+                }, 30000);
+            }
+        }).mount('#app');
+    </script>
+</body>
+</html>
